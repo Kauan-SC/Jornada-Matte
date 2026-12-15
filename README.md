@@ -1,73 +1,126 @@
 # Jornada Matte
 
-O projeto é uma automação de onboarding pós-venda da Matte, rodando como função serverless (AWS Lambda via handler.py).
+Automação de onboarding pós-venda da Matte, executada como função serverless (AWS Lambda, via Serverless Framework).
 
-O fluxo é sequencial: cada stage cria uma tarefa (e subtarefas) no ClickUp para a equipe executar manualmente, e um "check" correspondente verifica periodicamente (via is_task_completed) se aquela tarefa foi concluída no ClickUp — quando concluída, ele dispara a criação do próximo stage e atualiza o registro do projeto no Supabase (current_stage).
+Para cada cliente novo, a automação cria no ClickUp a tarefa de cada etapa da jornada, atribui o responsável e define o prazo. Um verificador periódico confere se a tarefa da etapa atual foi concluída e, quando foi, cria a tarefa da próxima etapa e atualiza o projeto no Supabase.
 
----------------------------------------------------------------------------------------------------------------------------------------
+O objetivo é padronizar a implantação de CRM e IA de todo cliente novo, sem depender da memória do time.
 
-# Para que serve
+---
 
-- O objetivo é padronizar a implementação de CRM e IA para todo cliente novo: em vez de depender da memória do time, a automação cria automaticamente as tarefas e subtarefas de cada etapa no ClickUp 
+## Como funciona
 
-- Depois que o projeto é concluído, a automação também mantém o acompanhamento recorrente (validações semanais e checkpoints mensais), garantindo que nenhum cliente fique sem contato após a entrega.
+```
+Webhook (POST /webhook)
+        │
+        ▼
+   Etapa 1  ──►  cria a tarefa no ClickUp e salva o projeto no Supabase
+        │
+        ▼
+Checker (a cada 10 min, seg a sex, 11h–21h UTC)
+        │   para cada projeto ativo, a tarefa da etapa atual foi concluída?
+        │   sim: cria a tarefa da próxima etapa e atualiza current_stage/task_id
+        ▼
+Etapas 2 → 3 → 4 → 5 → 6 → 7  ──►  projeto marcado como completed
+```
 
----------------------------------------------------------------------------------------------------------------------------------------
+As etapas 8 a 11 são conduzidas manualmente por enquanto.
 
-## Como rodar
-1. Clone o repositório
-2. Copie `.env.example` para `.env` e preencha as variáveis
-3. Instale as dependências: `pip install -r requirements.txt`
-4. Rode: `python handler.py`
+### Funções Lambda ([handler.py](handler.py))
 
----------------------------------------------------------------------------------------------------------------------------------------
+| Função | Gatilho | O que faz |
+|---|---|---|
+| `webhook` | `POST /webhook` com `client_name` e `company_name` | Inicia a jornada (Etapa 1). Retorna 500 se der exceção. |
+| `check_stages` | Agendamento (`cron(0/10 11-21 ? * MON-FRI *)`) | Roda `run_all_checks()` com até 3 tentativas. |
+
+---
+
+## Etapas
+
+| # | Etapa | Responsável | Prazo | Automação |
+|---|---|---|---|---|
+| 1 | Onboarding do Cliente | Gestor (Kauan) | 1 dia   | Sim |
+| 2 | Aguardando Briefing   | Suporte (Enzo) | 3 dias  | Sim |
+| 3 | Criar Esqueleto       | UI/UX (Marcos) | 1 dia   | Sim |
+| 4 | Reunião de Apresentação | UI/UX (Marcos) | 2 dias | Sim |
+| 5 | Em Desenvolvimento | Desenvolvedores | 4 dias | Sim |
+| 6 | Testes/Revisão Interna | Outro desenvolvedor | 2 dias | Sim |
+| 7 | Teste do Cliente | Suporte (Enzo) | 4 dias | Sim |
+| 8 | Ajustes | — | — | Manual |
+| 9 | Em Produção | — | — | Manual |
+| 10 | Apresentação da Plataforma | — | — | Manual |
+| 11 | Acompanhamento | — | — | Manual |
+
+Os prazos contam apenas dias úteis (`get_due_date`). Responsáveis e IDs do ClickUp ficam em [constants.py](constants.py).
+
+Ao concluir a tarefa da Etapa 7, o projeto passa a `status = completed`.
+
+---
 
 ## Estrutura
-- `stages/` — lógica de cada etapa do onboarding
-- `core/` — banco de dados, logging, notificações
-- `integrations/` — ClickUp
-- `handler.py` — funções Lambda: `webhook` (disparo), `check_stages` (checagem periódica), `dashboard` (acompanhamento)
 
----------------------------------------------------------------------------------------------------------------------------------------
+```
+handler.py              Funções Lambda (webhook e check_stages)
+constants.py            Etapas, status do ClickUp, membros e prazos
+config.py               Variáveis de ambiente
+etapas/
+  checker.py            run_all_checks(): encadeia as etapas
+  etapa_N/etapa_N.py    run(): cria a tarefa da etapa N e devolve o task_id
+core/
+  database.py           Acesso ao Supabase (tabela projects)
+  helpers.py            checker, checker_final, retry, notificações
+  logger.py             Logger com envio de erros ao Discord
+integrations/clickup.py Cliente da API do ClickUp
+discord_logging/        Handler de logs para o Discord
+ver_historico_webhook.py  Script auxiliar para consultar logs da Lambda
+```
 
-# Explicação por Stages
+### Contrato de uma etapa
 
-1. Disparo inicial: Roda quando os dados de um cliente novo é recebido
-Boas-Vindas e Apresentação do Time
+- Etapas 2 a 7: `run(project: dict) -> str | None`. Devolve o `task_id` da tarefa criada ou `None` se falhar. Quem atualiza o projeto no Supabase é o `checker`, não a etapa.
+- Etapa 1: `run(client_name, company_name) -> str | None`. Cria a tarefa e insere o projeto no Supabase. Devolve `None` se falhar em qualquer um dos dois passos.
 
-2. Acontece após o Onboarding, com tarefas para enviar instruções de assinar o CRM e pegar Feedback
+### Adicionar uma etapa
 
-3.
+1. Criar `etapas/etapa_N/etapa_N.py` com `run(project)`.
+2. Garantir que `Etapas.ETAPA_N` e o status em `ClickUpStatus` existem em [constants.py](constants.py).
+3. Encadear em [etapas/checker.py](etapas/checker.py). Se for a última, usar `checker_final`.
 
-3A -> Personalizar CRM
-3B -> Criação da IA
-3C -> Revisão da IA
-3D -> Entrega da IA
+---
 
-4.
+## Banco de dados (Supabase)
 
-4A -> Onboarding do CRM
-4B -> Foi desativado
+Tabela `projects`, com um registro por cliente:
 
-5. 
+| Campo | Descrição |
+|---|---|
+| `id` | Identificador do projeto |
+| `client_name`, `company_name` | Cliente e empresa |
+| `current_stage` | Etapa atual (`etapa_1` a `etapa_7`) |
+| `task_id` | Tarefa do ClickUp da etapa atual |
+| `status` | `active`, `paused`, `cancelled` ou `completed` |
+| `created_at`, `started_at` | Criação do projeto e início da etapa atual |
+| `first_delivery_at` | Preenchido ao concluir o projeto |
 
-Validação(15 em 15 dias)
-Checkpoint(30 em 30 dias)
+---
 
----------------------------------------------------------------------------------------------------------------------------------------
+## Como rodar
 
-# Como dar Deploy
+1. Clone o repositório.
+2. Copie `.env.example` para `.env` e preencha as variáveis. As obrigatórias, lidas em [config.py](config.py), são `CLICKUP_API_KEY`, `CLICKUP_TEAM_ID`, `CLICKUP_LIST_ID`, `SUPABASE_URL`, `SUPABASE_KEY` e `DISCORD_WEBHOOK_URL`. Opcional: `DISCORD_WEBHOOK_URL_ACOMPANHAMENTO`.
+3. Instale as dependências: `pip install -r requirements.txt` (Python 3.11).
+4. Para testar localmente, importe e chame as funções do `handler.py`, por exemplo `check_stages({}, None)`.
 
-## Windows (WSL)
+## Como dar Deploy
 
+Windows (WSL)
 - Abra o PowerShell modo admin
 - Escreva: "wsl"
 - Abrir pasta cd "/mnt/c/Personal/Programming/Python/Jornada Matte - Automação Python"
 - Depois de "serverless deploy"
 
-## Linux
+Linux
+- cd ~/Pessoal/Code/Jornada-Matte
+- npx serverless deploy
 
-```bash
-cd ~/Pessoal/Code/Jornada-Matte
-npx serverless deploy 
-```
+O deploy usa o perfil AWS `matte` e a região `us-east-1`, definidos em [serverless.yml](serverless.yml).

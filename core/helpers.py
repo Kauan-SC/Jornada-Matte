@@ -120,39 +120,6 @@ def checker(
 
 # ------------------------------------------------------------------------------
 
-# Verificador Duplo
-def checker_duo(
-    current_stage: str,
-    branch_a: tuple[str, Callable[[dict], str | None]],
-    branch_b: tuple[str, Callable[[dict], str | None]],
-) -> None:
-    from core.database import (
-        get_active_projects_by_stage,
-        insert_project_branch,
-        update_project,
-    )
-
-    projects = get_active_projects_by_stage(current_stage)
-
-    for project in projects:
-        if not is_task_completed(project["task_id"]):
-            continue
-
-        stage_a, create_a = branch_a
-        stage_b, create_b = branch_b
-
-        task_id_a = create_a(project)
-        task_id_b = create_b(project)
-
-        if task_id_a is None or task_id_b is None:
-            logger.error(msg_error(current_stage, project["company_name"], project["client_name"], "Falha ao criar uma das trilhas (CRM/IA)"))
-            continue
-
-        update_project(project["id"], stage_a, task_id_a)
-        insert_project_branch(project, stage_b, task_id_b)
-
-# ------------------------------------------------------------------------------
-
 # Verificador Final
 def checker_final(current_stage: str, final_stage: str) -> None:
     from core.database import get_active_projects_by_stage, update_completed_project

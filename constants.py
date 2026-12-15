@@ -10,55 +10,46 @@ class ProjectStatus:
     CANCELLED = "cancelled"
     COMPLETED = "completed"
 
-# Etapas do Projeto
-class Stages:
-    STAGE_1 = "stage_1"
-    STAGE_2 = "stage_2"
-    STAGE_3A = "stage_3_a"
-    STAGE_3B = "stage_3_b"
-    STAGE_3C = "stage_3_c"
-    STAGE_3D = "stage_3_d"
-    STAGE_4 = "stage_4"
-    FINAL_STAGE_CRM = "final_stage_CRM"
-    FINAL_STAGE_IA = "final_stage_IA"
+# --------------------------------------------------
 
-# Etapas do Projeto | V2
+# Etapas do Projeto (11 etapas da jornada)
 class Etapas:
-    ETAPA_1 = "Apresentação"
-    ETAPA_2 = "Reunião com UI/UX"
-    ETAPA_3_PERSONALIZAR = "Personalizar Plataforma"
-    ETAPA_3_CRIAR = "Criar IA"
-    ETAPA_4_REVISAO = "Revisão da IA"
-    ETAPA_4_VISAO_GERAL = "Visão Geral da Plataforma"
-    ETAPA_5 = "Entrega Final"
+    ETAPA_1 = "etapa_1"      # Onboarding
+    ETAPA_2 = "etapa_2"      # Aguardando Briefing
+    ETAPA_3 = "etapa_3"      # Criar Esqueleto
+    ETAPA_4 = "etapa_4"      # Reunião de Apresentação
+    ETAPA_5 = "etapa_5"      # Em Desenvolvimento
+    ETAPA_6 = "etapa_6"      # Teste Interno
+    ETAPA_7 = "etapa_7"      # Teste Cliente
+    ETAPA_8 = "etapa_8"      # Ajustes
+    ETAPA_9 = "etapa_9"      # Em Produção
+    ETAPA_10 = "etapa_10"    # Apresentação da Plataforma
+    ETAPA_11 = "etapa_11"    # Acompanhamento
 
+# --------------------------------------------------
 
-# Pipelines do ClickUp | V2
-class Pipeline:
-    ETAPA_1 = "ETAPA 1 - APRESENTAÇÃO"
-    ETAPA_2 = "ETAPA 2 - UI/UX"
-    ETAPA_3 = "ETAPA 3 - PERSONALIZAR E CRIAR"
-    ETAPA_4 = "ETAPA 4 - REVISAR E VISÃO GERAL"
-    ETAPA_5 = "ETAPA 5 - ENTREGA FINAL"
-    COMPLETE = "COMPLETE"
+# Pipelines (status das listas) do ClickUp
+class ClickUpStatus:
+    ONBOARDING = "ONBOARDING"
+    AGUARDANDO_BRIEFING = "AGUARDANDO BRIEFING"
+    CRIAR_ESQUELETO = "CRIAR ESQUELETO"
+    REUNIAO_APRESENTACAO = "REUNIÃO DE APRESENTAÇÃO"
+    EM_DESENVOLVIMENTO = "EM DESENVOLVIMENTO"
+    TESTE_INTERNO = "TESTE INTERNO"
+    TESTE_CLIENTE = "TESTE CLIENTE"
+    AJUSTES = "AJUSTES"
+    EM_PRODUCAO = "EM PRODUÇÃO"
+    APRESENTACAO_PLATAFORMA = "APRESENTAÇÃO DA PLATAFORMA"
+    ACOMPANHAMENTO = "ACOMPANHAMENTO"
 
-# Pipelines do ClickUp
-class TaskStatus:
-    ABERTAS = "ABERTAS"
-    AGUARDANDO_RESPOSTA = "AGUARDANDO RESPOSTA"
-    PROJETO_FINALIZADO = "PROJETO FINALIZADO"
-    REUNIOES_PEDRO = "REUNIÕES PEDRO"
-    REUNIOES_KAUAN = "REUNIÕES KAUAN"
-    PERSONALIZAR_CRM = "PERSONALIZAR CRM - CS"
-    TAREFAS_CS = "TAREFAS DO CS"
-    TAREFAS_DEV = "CRIAR IA"
-    TAREFAS_DE_SUPORTE = "TAREFAS DE SUPORTE"
-    COMPLETE = "COMPLETE"
+# --------------------------------------------------
 
 # Cargos dos Funcionários
 class EmployeeRoles:
     DEV = "Desenvolvedor"
     GESTOR = "Gestor de Projetos"
+
+# --------------------------------------------------
 
 # ID dos Membros do ClickUp
 class ClickUpMembers:
@@ -78,6 +69,8 @@ class ClickUpMembers:
     # Suporte
     ENZO      = 101721965
 
+# --------------------------------------------------
+
 # Mapeamento de Cargos/Responsáveis
 class RoleAssignees:
     GESTOR: ClassVar[list[int]] = [ClickUpMembers.KAUAN]
@@ -87,6 +80,8 @@ class RoleAssignees:
         ClickUpMembers.ISAAC,
         ClickUpMembers.FELIPE,
     ]
+
+# --------------------------------------------------
 
 # Obtém a data de vencimento no formato timestamp
 def get_due_date(days: int) -> int:

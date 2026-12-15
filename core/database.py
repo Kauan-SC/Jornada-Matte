@@ -25,29 +25,15 @@ def get_active_projects_by_stage(stage: str) -> list[Any]:
 
 # Atualiza o status, ID e etapa do projeto
 @with_retry(max_attempts=2)
-def update_project(project_id: str, new_stage: str, new_task_id: str, new_task_id_b: str | None = None) -> None:
+def update_project(project_id: str, new_stage: str, new_task_id: str) -> None:
     data = {
         "current_stage": new_stage,
         "task_id": new_task_id,
         "started_at": datetime.now(timezone.utc).isoformat(),
     }
-    if new_task_id_b:
-        data["task_id_b"] = new_task_id_b
     supabase.table("projects").update(data).eq("id", project_id).execute()
 
 # ------------------------------------------------------------------------------
-
-# Cria uma bifurcação nas tarefas de CRM e IA
-@with_retry(max_attempts=2)
-def insert_project_branch(original: dict, stage: str, task_id: str) -> None:
-    supabase.table("projects").insert({
-        "company_name": original["company_name"],
-        "client_name": original.get("client_name", ""),
-        "current_stage": stage,
-        "task_id": task_id,
-        "status": "active",
-        "started_at": datetime.now(timezone.utc).isoformat(),
-    }).execute()
 
 # Obtém todos os projetos concluídos
 @with_retry(max_attempts=2)
@@ -63,7 +49,7 @@ def get_completed_projects_by_stage(stage: str) -> list[Any]:
 
 # Atualiza projetos concluídos
 @with_retry(max_attempts=2)
-def update_completed_project(project_id: str, new_stage: str, new_task_id: str, new_task_id_b: str | None = None) -> None:
+def update_completed_project(project_id: str, new_stage: str, new_task_id: str) -> None:
     data = {
         "current_stage": new_stage,
         "task_id": new_task_id,
@@ -71,6 +57,4 @@ def update_completed_project(project_id: str, new_stage: str, new_task_id: str, 
         "started_at": datetime.now(timezone.utc).isoformat(),
         "first_delivery_at": datetime.now(timezone.utc).isoformat(),
     }
-    if new_task_id_b:
-        data["task_id_b"] = new_task_id_b
     supabase.table("projects").update(data).eq("id", project_id).execute()

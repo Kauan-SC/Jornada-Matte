@@ -16,6 +16,9 @@ var/
 .installed.cfg
 *.egg
 node_modules/
+*.pyc
+__pycache__/
+.serena
 
 # Serverless directories
 .serverless
@@ -25,4 +28,3 @@ logs/
 
 # Env
 .env
-
