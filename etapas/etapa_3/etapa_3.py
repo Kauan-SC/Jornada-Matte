@@ -13,11 +13,11 @@ logger = get_logger(__name__)
 # Cria a tarefa da etapa e retorna o task_id.
 # O checker é quem atualiza o projeto (etapa e task_id) no Supabase.
 def run(project: dict) -> str | None:
-    company_name = project["company_name"]
-    client_name = project["client_name"]
+    company_name = project["Nome_da_empresa"]
+    client_name = project["Nome_do_Cliente"]
 
     # Histórico do projeto no log
-    logger.info(f"Etapa 3 Iniciada - {company_name}")
+    logger.info(f"Etapa 3(Criar Esqueleto) Iniciada - {company_name}")
 
     # Data de Vencimento
     data = get_due_date(1)
@@ -32,7 +32,7 @@ def run(project: dict) -> str | None:
 
     # Se a tarefa não for criada, logar o erro e retornar None
     if task is None:
-        logger.error(msg_error("Etapa 3", company_name, client_name, "Falha ao criar a tarefa *Criar Esqueleto*"))
+        logger.error(msg_error("Etapa 3(Criar Esqueleto)", company_name, client_name, "Falha ao criar a tarefa *Criar Esqueleto*"))
         return None
 
     return task["id"]

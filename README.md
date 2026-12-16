@@ -21,10 +21,10 @@ Checker (a cada 10 min, seg a sex, 11h–21h UTC)
         │   para cada projeto ativo, a tarefa da etapa atual foi concluída?
         │   sim: cria a tarefa da próxima etapa e atualiza current_stage/task_id
         ▼
-Etapas 2 → 3 → 4 → 5 → 6 → 7  ──►  projeto marcado como completed
+Etapas 2 → 3 → 4 → 5 → 6 → 7 → 9  ──►  projeto marcado como Finalizado
 ```
 
-As etapas 8 a 11 são conduzidas manualmente por enquanto.
+A Etapa 8 (Ajustes) e a Etapa 10 são conduzidas manualmente por enquanto. A Etapa 8 só existe se o cliente pedir ajustes depois da Primeira Entrega (Etapa 9).
 
 ### Funções Lambda ([handler.py](handler.py))
 
@@ -46,14 +46,13 @@ As etapas 8 a 11 são conduzidas manualmente por enquanto.
 | 5 | Em Desenvolvimento | Desenvolvedores | 4 dias | Sim |
 | 6 | Testes/Revisão Interna | Outro desenvolvedor | 2 dias | Sim |
 | 7 | Teste do Cliente | Suporte (Enzo) | 4 dias | Sim |
-| 8 | Ajustes | — | — | Manual |
-| 9 | Em Produção | — | — | Manual |
+| 8 | Ajustes | — | — | Manual (só se houver ajustes após a Etapa 9) |
+| 9 | Em Produção (Primeira Entrega) | UI/UX (Marcos) | 3 dias | Sim |
 | 10 | Apresentação da Plataforma | — | — | Manual |
-| 11 | Acompanhamento | — | — | Manual |
 
 Os prazos contam apenas dias úteis (`get_due_date`). Responsáveis e IDs do ClickUp ficam em [constants.py](constants.py).
 
-Ao concluir a tarefa da Etapa 7, o projeto passa a `status = completed`.
+Ao concluir a Etapa 7 (Teste do Cliente), é criada a Etapa 9 (Primeira Entrega). Ao concluir a tarefa da Etapa 9, o projeto passa a `status = Finalizado`.
 
 ---
 
@@ -77,7 +76,7 @@ ver_historico_webhook.py  Script auxiliar para consultar logs da Lambda
 
 ### Contrato de uma etapa
 
-- Etapas 2 a 7: `run(project: dict) -> str | None`. Devolve o `task_id` da tarefa criada ou `None` se falhar. Quem atualiza o projeto no Supabase é o `checker`, não a etapa.
+- Etapas 2 a 7 e 9: `run(project: dict) -> str | None`. Devolve o `task_id` da tarefa criada ou `None` se falhar. Quem atualiza o projeto no Supabase é o `checker`, não a etapa.
 - Etapa 1: `run(client_name, company_name) -> str | None`. Cria a tarefa e insere o projeto no Supabase. Devolve `None` se falhar em qualquer um dos dois passos.
 
 ### Adicionar uma etapa
@@ -94,13 +93,16 @@ Tabela `projects`, com um registro por cliente:
 
 | Campo | Descrição |
 |---|---|
-| `id` | Identificador do projeto |
-| `client_name`, `company_name` | Cliente e empresa |
-| `current_stage` | Etapa atual (`etapa_1` a `etapa_7`) |
-| `task_id` | Tarefa do ClickUp da etapa atual |
-| `status` | `active`, `paused`, `cancelled` ou `completed` |
-| `created_at`, `started_at` | Criação do projeto e início da etapa atual |
-| `first_delivery_at` | Preenchido ao concluir o projeto |
+| `id` | Identificador do projeto (uuid) |
+| `Nome_do_Cliente`, `Nome_da_empresa` | Cliente e empresa |
+| `tipo_de_empreendimento` | Segmento do cliente |
+| `etapa_atual` | Etapa atual (`etapa_1` a `etapa_10`). Vazia em projetos Finalizados e Cancelados |
+| `task_id` | Tarefa do ClickUp da etapa atual. Vazio em projetos Finalizados e Cancelados |
+| `status` | `Ativo`, `Pausado`, `Cancelado` ou `Finalizado` |
+| `data_inicio` | Data de início do projeto (assinatura do contrato). Na Etapa 1 recebe a data do dia |
+| `data_entrega` | Preenchida ao finalizar o projeto |
+| `Assinatura`, `assinante`, `data_assinatura_matte`, `data_assinatura_cliente` | Situação e datas da assinatura do contrato |
+| `cnpj`, `cpf_contracter`, `cpf_subscriber`, `adress`, `phone`, `email`, `nationality` | Dados do contrato |
 
 ---
 

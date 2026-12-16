@@ -113,7 +113,7 @@ def checker(
         new_task_id = create_next_stage(project)
 
         if new_task_id is None:
-            logger.error(msg_error(current_stage, project["company_name"], project["client_name"], f"Falha ao criar próxima etapa ({next_stage})"))
+            logger.error(msg_error(current_stage, project["Nome_da_empresa"], project["Nome_do_Cliente"], f"Falha ao criar próxima etapa ({next_stage})"))
             continue
 
         update_project(project["id"], next_stage, new_task_id)
@@ -121,7 +121,7 @@ def checker(
 # ------------------------------------------------------------------------------
 
 # Verificador Final
-def checker_final(current_stage: str, final_stage: str) -> None:
+def checker_final(current_stage: str) -> None:
     from core.database import get_active_projects_by_stage, update_completed_project
 
     projects = get_active_projects_by_stage(current_stage)
@@ -130,4 +130,4 @@ def checker_final(current_stage: str, final_stage: str) -> None:
         if not is_task_completed(project["task_id"]):
             continue
 
-        update_completed_project(project["id"], final_stage, project["task_id"])
+        update_completed_project(project["id"])

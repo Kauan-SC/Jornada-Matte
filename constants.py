@@ -5,14 +5,14 @@ from zoneinfo import ZoneInfo
 
 
 class ProjectStatus:
-    ACTIVE = "active"
-    PAUSED = "paused"
-    CANCELLED = "cancelled"
-    COMPLETED = "completed"
+    ATIVO = "Ativo"
+    PAUSADO = "Pausado"
+    CANCELADO = "Cancelado"
+    COMPLETO = "Finalizado"
 
 # --------------------------------------------------
 
-# Etapas do Projeto (11 etapas da jornada)
+# Etapas do Projeto (10 etapas da jornada)
 class Etapas:
     ETAPA_1 = "etapa_1"      # Onboarding
     ETAPA_2 = "etapa_2"      # Aguardando Briefing
@@ -24,7 +24,6 @@ class Etapas:
     ETAPA_8 = "etapa_8"      # Ajustes
     ETAPA_9 = "etapa_9"      # Em Produção
     ETAPA_10 = "etapa_10"    # Apresentação da Plataforma
-    ETAPA_11 = "etapa_11"    # Acompanhamento
 
 # --------------------------------------------------
 
@@ -34,13 +33,13 @@ class ClickUpStatus:
     AGUARDANDO_BRIEFING = "AGUARDANDO BRIEFING"
     CRIAR_ESQUELETO = "CRIAR ESQUELETO"
     REUNIAO_APRESENTACAO = "REUNIÃO DE APRESENTAÇÃO"
+    A_DESENVOLVER = "A DESENVOLVER"
     EM_DESENVOLVIMENTO = "EM DESENVOLVIMENTO"
     TESTE_INTERNO = "TESTE INTERNO"
     TESTE_CLIENTE = "TESTE CLIENTE"
     AJUSTES = "AJUSTES"
     EM_PRODUCAO = "EM PRODUÇÃO"
     APRESENTACAO_PLATAFORMA = "APRESENTAÇÃO DA PLATAFORMA"
-    ACOMPANHAMENTO = "ACOMPANHAMENTO"
 
 # --------------------------------------------------
 

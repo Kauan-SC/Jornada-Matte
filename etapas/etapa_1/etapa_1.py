@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from constants import ClickUpStatus, Etapas, ProjectStatus, RoleAssignees, get_due_date
 from core.database import supabase
@@ -31,7 +32,7 @@ def run(client_name: str, company_name: str) -> str | None:
 
     # Se a tarefa não for criada, logar o erro e retornar None
     if task is None:
-        logger.error(msg_error("Etapa 1", company_name, client_name, "Falha ao criar a tarefa *Onboarding do Cliente*"))
+        logger.error(msg_error("Etapa 1(Onboarding)", company_name, client_name, "Falha ao criar a tarefa *Onboarding do Cliente*"))
         return None
 
     task_id = task["id"]
@@ -41,20 +42,19 @@ def run(client_name: str, company_name: str) -> str | None:
     # Salvar o projeto no Supabase
     try:
         supabase.table("projects").insert({
-            "client_name": client_name,
-            "company_name": company_name,
+            "Nome_do_Cliente": client_name,
+            "Nome_da_empresa": company_name,
             "task_id": task_id,
-            "current_stage": Etapas.ETAPA_1,
-            "status": ProjectStatus.ACTIVE,
-            "created_at": datetime.now(timezone.utc).isoformat(),
-            "started_at": datetime.now(timezone.utc).isoformat(),
+            "etapa_atual": Etapas.ETAPA_1,
+            "status": ProjectStatus.ATIVO,
+            "data_inicio": datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat(),
         }).execute()
 
         logger.info(f"Projeto - {company_name} salvo no Supabase - Task-Id: {task_id}")
 
     except Exception as e:
         # Projeto já existe no ClickUp mas não foi persistido — o checker não vai conseguir avançar essa etapa sem ajuste manual no Supabase
-        logger.error(msg_error("Etapa 1", company_name, client_name, f"Falha ao salvar no Supabase: {e}", task_id))
+        logger.error(msg_error("Etapa 1(Onboarding)", company_name, client_name, f"Falha ao salvar no Supabase: {e}", task_id))
         return None
 
     return task_id

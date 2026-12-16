@@ -1,9 +1,11 @@
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from supabase import Client, create_client
 
 from config import SUPABASE_KEY, SUPABASE_URL
+from constants import ProjectStatus
 from core.helpers import with_retry
 
 # Supabase
@@ -17,8 +19,8 @@ def get_active_projects_by_stage(stage: str) -> list[Any]:
     return (
         supabase.table("projects")
         .select("*")
-        .eq("current_stage", stage)
-        .eq("status", "active")
+        .eq("etapa_atual", stage)
+        .eq("status", ProjectStatus.ATIVO)
         .execute()
         .data
     )
@@ -27,34 +29,20 @@ def get_active_projects_by_stage(stage: str) -> list[Any]:
 @with_retry(max_attempts=2)
 def update_project(project_id: str, new_stage: str, new_task_id: str) -> None:
     data = {
-        "current_stage": new_stage,
+        "etapa_atual": new_stage,
         "task_id": new_task_id,
-        "started_at": datetime.now(timezone.utc).isoformat(),
     }
     supabase.table("projects").update(data).eq("id", project_id).execute()
 
 # ------------------------------------------------------------------------------
 
-# Obtém todos os projetos concluídos
+# Marca o projeto como finalizado: sai da esteira (sem etapa e sem task_id) e registra a data de entrega
 @with_retry(max_attempts=2)
-def get_completed_projects_by_stage(stage: str) -> list[Any]:
-    return (
-        supabase.table("projects")
-        .select("*")
-        .eq("current_stage", stage)
-        .eq("status", "completed")
-        .execute()
-        .data
-    )
-
-# Atualiza projetos concluídos
-@with_retry(max_attempts=2)
-def update_completed_project(project_id: str, new_stage: str, new_task_id: str) -> None:
+def update_completed_project(project_id: str) -> None:
     data = {
-        "current_stage": new_stage,
-        "task_id": new_task_id,
-        "status": "completed",
-        "started_at": datetime.now(timezone.utc).isoformat(),
-        "first_delivery_at": datetime.now(timezone.utc).isoformat(),
+        "etapa_atual": None,
+        "task_id": None,
+        "status": ProjectStatus.COMPLETO,
+        "data_entrega": datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat(),
     }
     supabase.table("projects").update(data).eq("id", project_id).execute()
