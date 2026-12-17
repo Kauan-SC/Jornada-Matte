@@ -10,6 +10,20 @@ provider:
   httpApi:
     cors: true
 
+package:
+  patterns:
+    - '!node_modules/**'
+    - '!.venv/**'
+    - '!.serena/**'
+    - '!.vscode/**'
+    - '!.git/**'
+    - '!.serverless/**'
+    - '!package.json'
+    - '!package-lock.json'
+    - '!README.md'
+    - '!.env.example'
+    - '!ver_historico_webhook.py'
+
 functions:
   jornada-matte:
     handler: handler.webhook

@@ -122,7 +122,7 @@ Windows (WSL)
 - Depois de "serverless deploy"
 
 Linux
-- cd ~/Pessoal/Code/Jornada-Matte
+- cd ~/Pessoal/Code/Python/Jornada-Matte
 - npx serverless deploy
 
 O deploy usa o perfil AWS `matte` e a região `us-east-1`, definidos em [serverless.yml](serverless.yml).
